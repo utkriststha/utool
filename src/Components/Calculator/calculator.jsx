@@ -1,191 +1,87 @@
-import React, { useReducer } from "react";
-import DigitButton from "./DigitButton";
-import OperandButton from "./OperandButton";
+import { useReducer } from "react";
+import { calculatorReducer, initialState } from "../../lib/calculator";
 import "./calculator.css";
 
-export const ACTION = {
-  CLEAR: "clear",
-  ADD_DIGIT: "add_digit",
-  DELETE: "delete",
-  OPERATOR: "operator",
-  EQUALS: "equals",
-};
+const keys = [
+  ["AC", "clear", null, "muted"],
+  ["±", "sign", null, "muted"],
+  ["⌫", "delete", null, "muted"],
+  ["÷", "operator", "/", "operator"],
+  ...["7", "8", "9"].map((value) => [value, "digit", value]),
+  ["×", "operator", "*", "operator"],
+  ...["4", "5", "6"].map((value) => [value, "digit", value]),
+  ["−", "operator", "-", "operator"],
+  ...["1", "2", "3"].map((value) => [value, "digit", value]),
+  ["+", "operator", "+", "operator"],
+  ["0", "digit", "0", "span-two"],
+  [".", "digit", "."],
+  ["=", "equals", null, "equals"],
+];
+const symbols = { "*": "×", "/": "÷", "-": "−", "+": "+" };
 
-function reducer(state, { type, payload }) {
-  switch (type) {
-    case ACTION.ADD_DIGIT:
-      if (state.canOverwrite) {
-        return {
-          ...state,
-          currentOperand: payload.digit,
-          canOverwrite: false,
-        };
-      }
-      if (payload.digit === "0" && state.currentOperand === "0") {
-        return state;
-      } else if (payload.digit === "." && state.currentOperand == null) {
-        return {
-          ...state,
-          currentOperand: "0.",
-        };
-      } else if (payload.digit === "." && state.currentOperand.includes(".")) {
-        return state;
-      }
-      return {
-        ...state,
-        currentOperand: `${state.currentOperand || ""}${payload.digit}`,
-      };
-    case ACTION.OPERATOR:
-      if (state.currentOperand == null && state.preOperand == null) {
-        return state;
-      }
-      if (state.preOperand == null) {
-        return {
-          ...state,
-          operator: payload.operator,
-          preOperand: state.currentOperand,
-          currentOperand: null,
-        };
-      }
-      if (state.currentOperand == null) {
-        return {
-          ...state,
-          operator: payload.operator,
-        };
-      }
-      return {
-        ...state,
-        preOperand: evaulate(state),
-        operator: payload.operator,
-        currentOperand: null,
-      };
-    case ACTION.CLEAR:
-      return {};
-    case ACTION.DELETE:
-      if (state.canOverwrite) {
-        return {
-          ...state,
-          canOverwrite: false,
-          currentOperand: null,
-        };
-      }
-      if (state.currentOperand == null) {
-        return state;
-      }
-
-      return {
-        currentOperand: state.currentOperand.slice(0, -1),
-      };
-    case ACTION.EQUALS:
-      if (
-        (state.operator !== null && state.currentOperand !== null) ||
-        state.preOperand !== null
-      ) {
-        return {
-          ...state,
-          currentOperand: evaulate(state),
-          preOperand: null,
-          operator: null,
-          canOverwrite: true,
-        };
-      }
-      return state;
-    default:
-      return state;
+export default function Calculator() {
+  const [state, dispatch] = useReducer(calculatorReducer, initialState);
+  function handleKey(event) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      (event.target.tagName === "BUTTON" &&
+        (event.key === "Enter" || event.key === " "))
+    )
+      return;
+    let action;
+    if (/^[0-9.]$/.test(event.key))
+      action = { type: "digit", value: event.key };
+    else if ("+-*/".includes(event.key))
+      action = { type: "operator", value: event.key };
+    else if (event.key === "Enter" || event.key === "=")
+      action = { type: "equals" };
+    else if (event.key === "Backspace") action = { type: "delete" };
+    else if (event.key === "Escape") action = { type: "clear" };
+    if (action) {
+      event.preventDefault();
+      dispatch(action);
+    }
   }
-}
-
-const INTEGER_FORMATTER = new Intl.NumberFormat("en-us", {
-  maximumFractionDigits: 0,
-});
-
-function evaulate({ currentOperand, preOperand, operator }) {
-  const preNum = parseFloat(preOperand);
-  const currentNum = parseFloat(currentOperand);
-  if (isNaN(preNum) || isNaN(currentNum)) {
-    return "";
-  }
-  let equvalent = "";
-  switch (operator) {
-    case "+":
-      equvalent = preNum + currentNum;
-      break;
-    case "-":
-      equvalent = preNum - currentNum;
-      break;
-    case "/":
-      equvalent = preNum / currentNum;
-      break;
-    case "*":
-      equvalent = preNum * currentNum;
-      break;
-    default:
-      equvalent = "";
-  }
-  return equvalent;
-}
-
-function numberFormatter(operand) {
-  if (operand == null) {
-    return;
-  }
-  const [integer, decimal] = operand.toString().split(".");
-  if (decimal == null) {
-    return INTEGER_FORMATTER.format(integer);
-  }
-  return `${INTEGER_FORMATTER.format(integer)}.${decimal}`;
-}
-
-function Calculator() {
-  const [{ currentOperand, preOperand, operator }, dispatch] = useReducer(
-    reducer,
-    {}
-  );
-
   return (
-    <div className="calculator">
-      <div className="output">
-        <div className="pre-operand">
-          {" "}
-          {numberFormatter(preOperand)} {operator}
+    <div className="calculator-layout">
+      <section
+        className="calculator"
+        tabIndex={0}
+        aria-label="Calculator. Use the buttons or your keyboard."
+        onKeyDown={handleKey}
+      >
+        <div className="calculator-display">
+          <span className="eyebrow">STANDARD</span>
+          <div className="expression">
+            {state.previous ?? "\u00a0"} {symbols[state.operator]}
+          </div>
+          <output aria-live="polite">{state.current}</output>
         </div>
-        <div className="current-operand">{numberFormatter(currentOperand)}</div>
-      </div>
-      <button
-        className="hightlight1 span-two"
-        onClick={() => dispatch({ type: ACTION.CLEAR })}
-      >
-        AC
-      </button>
-      <button
-        className="hightlight1"
-        onClick={() => dispatch({ type: ACTION.DELETE })}
-      >
-        DEL
-      </button>
-      <OperandButton operator="/" dispatch={dispatch} />
-      <DigitButton digit="1" dispatch={dispatch} />
-      <DigitButton digit="2" dispatch={dispatch} />
-      <DigitButton digit="3" dispatch={dispatch} />
-      <OperandButton operator="*" dispatch={dispatch} />
-      <DigitButton digit="4" dispatch={dispatch} />
-      <DigitButton digit="5" dispatch={dispatch} />
-      <DigitButton digit="6" dispatch={dispatch} />
-      <OperandButton operator="+" dispatch={dispatch} />
-      <DigitButton digit="7" dispatch={dispatch} />
-      <DigitButton digit="8" dispatch={dispatch} />
-      <DigitButton digit="9" dispatch={dispatch} />
-      <OperandButton operator="-" dispatch={dispatch} />
-      <DigitButton digit="." dispatch={dispatch} />
-      <DigitButton digit="0" dispatch={dispatch} />
-      <button
-        className=" highlight2 span-two"
-        onClick={() => dispatch({ type: ACTION.EQUALS })}
-      >
-        =
-      </button>
+        <div className="calculator-keys">
+          {keys.map(([label, type, value, className]) => (
+            <button
+              key={label}
+              className={className}
+              aria-label={
+                label === "⌫"
+                  ? "Delete last digit"
+                  : label === "±"
+                    ? "Change sign"
+                    : label === "AC"
+                      ? "Clear all"
+                      : label
+              }
+              onClick={() => dispatch({ type, value })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <p className="calculator-help"><kbd>Enter</kbd> = &nbsp; <kbd>Backspace</kbd> delete &nbsp; <kbd>Esc</kbd> clear</p>
+
     </div>
   );
 }
-
-export default Calculator;

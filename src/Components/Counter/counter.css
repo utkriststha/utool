@@ -1,93 +1,38 @@
 .counter {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-}
-
-.counter span {
-  font-size: 160px;
-  padding: 15px;
-  margin: 15px;
-  color: #2b2b2c;
-}
-
-.counter button.actionBtn {
-  margin: 20px 50px;
-  font-size: 40px;
-  height: 80px;
-  width: 80px;
-  border-radius: 50px;
-  background-color: #ff7d00;
-  border: 2px solid #ff7d00;
-  color: white;
-}
-
-.counter button.actionBtn:nth-of-type(2) {
-  color: #ff7d00;
-  background-color: white;
-}
-.counter .changeBtn {
-  background-color: #0a8ff5;
-  margin: 20px 15px;
-  border-radius: 5px;
-  border: 2px solid #0a8ff5;
-  display: inline-flex;
-}
-.counter .changeBtn button {
-  font-size: 25px;
-  width: 120px;
-  background-color: #0a8ff5;
-  border: none;
-  color: white;
-  margin: 0 10px;
-}
-
-.counter .changeBtn input {
-  border: none;
-  font-size: 20px;
-  width: 80px;
-  color: #0a8ff5;
+  max-width: 620px;
+  margin-inline: auto;
   text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
 }
-.counter .errorMessage {
-  color: red;
+.count {
+  font-size: clamp(50px, 10vw, 100px);
+  line-height: 1.2;
+  letter-spacing: -4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
-
-.counter .error {
-  background-color: rgb(255, 217, 217);
-  border: 2px solid red;
-  border-radius: 0px;
-  margin: 10px;
-  padding: 20px;
-  box-shadow: 0px 0px 12px #ccc;
+.counter-controls {
+  display: flex;
+  gap: 16px;
 }
-
-.counter .reset {
-  border: 2px solid red;
-  background-color: red;
-  font-size: 27px;
-  color: white;
-  margin: 20px;
-  padding: 10px 40px;
-  border-radius: 10px;
+.counter-controls button {
+  width: 66px;
+  height: 60px;
+  font-size: 28px;
 }
-
-.counter .reset:hover {
-  color: red;
-  background-color: white;
+.counter-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
 }
-
-@media (width<510px) {
-  .counter .btnContainer {
-    display: flex;
-  }
-  .counter .btnContainer .changeBtn {
-    flex-direction: column;
-    align-items: center;
-  }
-  .counter .btnContainer .changeBtn input {
-    width: 100%;
-    height: 30px;
-  }
+.counter-steps form {
+  display: grid;
+  gap: 10px;
+  text-align: left;
 }

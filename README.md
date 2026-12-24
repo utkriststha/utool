@@ -1,43 +1,67 @@
 # U.Tool
 
-A React application using the latest Vite React JavaScript template configuration,
-with the existing application source preserved in `src/`.
+Five small tools for everyday tasks: a calculator, adult BMI calculator, counter,
+joke generator, and currency converter. Built with React and Vite, with a
+responsive interface and keyboard-accessible controls.
 
-## Getting started
+## Development
 
-Use Node.js 26 LTS (verified with 26.15.1). The minimum supported versions are
-Node 22.18 within Node 22, or Node 24 and newer. With nvm, run `nvm use default`
-to activate your installed default version.
+Use Node.js 22.18+ within Node 22, or Node 24 and newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite (normally http://localhost:5173).
-React Fast Refresh updates components during development.
-`npm start` is also available as an alias for `npm run dev`.
+Open the URL printed by Vite (usually http://localhost:5173).
 
-## Scripts
+```sh
+npm run lint     # JavaScript and React checks
+npm test         # Regression tests using Node's built-in test runner
+npm run build    # Production bundle in dist/
+npm run preview  # Serve the production bundle locally
+```
 
-- `npm run dev`: start the Vite development server.
-- `npm run build`: create the production bundle in `dist/`.
-- `npm run lint`: run ESLint with recommended JavaScript, React Hooks, and Fast Refresh rules.
-- `npm run preview`: serve the production bundle locally after building.
-- `npm run deploy`: build and publish `dist/` to GitHub Pages using `gh-pages`.
+`npm start` is an alias for the development server. Production and preview use
+`/utool/` for GitHub Pages; adjust `base` in `vite.config.js` for other hosts.
+`npm run deploy` builds and publishes `dist/` using `gh-pages`.
 
-Production and preview use `/utool/` for GitHub Pages. Change `base` in
-`vite.config.js` if the deployment location changes. Development uses `/`.
+## Project structure
 
-## Project configuration
+- `src/App.jsx`: tool registry, active tool, and page layout. Tools remain mounted
+  when switching so entered values and results are preserved for the session.
+- `src/App.css`: shared colors, typography, layout, forms, and focus styles.
+- `src/Components/`: tool interfaces and tool-specific styles.
+- `src/lib/calculator.js`: pure calculator state transitions and arithmetic.
+- `src/lib/tools.js`: BMI, counter, and currency input validation and calculation.
+- `src/lib/api.js`: HTTP timeout handling and response validation.
+- `tests/tools.test.js`: calculation and API regression coverage.
 
-The project uses ES modules, React 19, Vite 8, the official React plugin, and
-ESLint 10. The libraries imported by the existing application are also installed.
-The HTML entry point references `src/index.jsx`; existing source files have
-been retained instead of replacing them with the template's demo application.
+## Tool behavior
 
-Static assets belong in `public/`. Client environment variables must use the
-`VITE_` prefix and are accessed through `import.meta.env`.
+- **Calculator:** supports mouse and keyboard input when focused, evaluates
+  operations in entry order, and uses 12 significant digits to limit floating-point
+  display artifacts. It is not intended for high-precision financial calculations.
+- **BMI:** calculates directly from metric or imperial inputs. Switching units
+  clears measurements; editing them clears the previous result. Adult category
+  boundaries are 18.5, 25, and 30.
+- **Counter:** supports positive whole-number custom steps, negative totals, and
+  safe-integer range validation.
+- **Currency:** fetches daily rates only when Convert is pressed, shows the rate
+  date, and clears stale results when inputs change. Same-currency conversions
+  work offline. Unsupported currencies and network failures show an error.
+- **Jokes:** fetches dad and programming jokes on demand, with separate loading
+  and retry states. Programming jokes request the provider's safe mode.
 
-There are no automated tests or configured test runner. Linting reports issues
-in the existing application source; it does not change files automatically.
+## External services
+
+Currency conversion uses the public [ExchangeRate-API endpoint](https://www.exchangerate-api.com/docs/free).
+Jokes use [icanhazdadjoke](https://icanhazdadjoke.com/api) and
+[JokeAPI](https://jokeapi.dev/). These browser requests require internet access and
+provider CORS support. No API credentials are required. Requests time out after
+12 seconds; replacement requests and unmounted components cancel prior requests.
+
+The older implementation contained a RapidAPI credential. It has been removed
+from the source; the owner should revoke it with the provider because prior Git
+history and previously published bundles may still contain it. Never place secret
+keys in client code or `VITE_` variables; use a server for authenticated services.

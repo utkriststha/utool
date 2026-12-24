@@ -1,66 +1,15 @@
-.calculator {
-  background: linear-gradient(to right, #9c9c9c, #4b4b4b);
-  box-shadow: 0px 0px 12px #ccc;
-  display: grid;
-  margin: 2rem;
-  grid-template-columns: repeat(4, 6rem);
-  grid-template-rows: minmax(7rem, auto) repeat(5, 6rem);
-  justify-content: center;
-  border-radius: 10px;
-}
-
-@media (width<380px) {
-  .calculator {
-    grid-template-columns: repeat(4, 5rem);
-    grid-template-rows: minmax(7rem, auto) repeat(5, 5rem);
-  }
-}
-@media (width<290px) {
-  .calculator {
-    grid-template-columns: repeat(4, 4rem);
-    grid-template-rows: minmax(7rem, auto) repeat(5, 4rem);
-  }
-}
-.calculator > button {
-  font-size: 2rem;
-  background-color: rgba(255, 255, 255, 0.6);
-  border: 0.5px solid white;
-}
-
-.calculator > button:hover {
-  background-color: rgba(224, 240, 255, 0.95);
-  color: black;
-}
-
-.calculator .span-two {
-  grid-column: span 2;
-}
-
-.calculator .hightlight1 {
-  background-color: rgb(53, 145, 243);
-}
-
-.calculator .highlight2 {
-  background-color: #ff7d00;
-  color: white;
-}
-.calculator .output {
-  grid-column: 1 / -1;
-  background-color: none;
-  padding: 7px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  flex-direction: column;
-  word-wrap: break-word;
-  word-break: break-all;
-}
-
-.calculator .pre-operand {
-  color: rgba(242, 242, 242, 0.92);
-  font-size: 1.5rem;
-}
-.calculator .current-operand {
-  color: white;
-  font-size: 2rem;
-}
+.calculator-layout { max-width: 390px; margin-inline: auto; }
+.calculator { background: #c3b9a3; border: 2px solid var(--border); padding: 22px; box-shadow: 7px 7px 0 var(--border); min-width: 0; }
+.calculator-display { background: #d1d9ad; border: 2px solid var(--border); box-shadow: inset 3px 3px 0 #302c272b; padding: 18px; text-align: right; margin-bottom: 22px; }
+.calculator-display .eyebrow { display: block; text-align: left; font-size: 10px; }
+.expression { min-height: 28px; margin-top: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.calculator-display output { display: block; font-size: clamp(28px, 4vw, 44px); font-weight: 700; overflow-wrap: anywhere; min-height: 52px; }
+.calculator-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.calculator-keys button { font-size: 22px; height: 58px; padding: 0; }
+.calculator-keys .muted { background: #ded5c1; font-size: 18px; }
+.calculator-keys .operator { background: #f5cf72; }
+.calculator-keys .equals { background: var(--accent); color: var(--paper); }
+.calculator-keys button:hover { background: #ffe4a6; color: var(--text); }
+.span-two { grid-column: span 2; }
+.calculator-help { text-align: center; font-size: 11px; margin-top: 22px; }
+@media (max-width: 370px) { .calculator { padding: 16px; } .calculator-keys { gap: 10px; } }

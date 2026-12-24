@@ -1,121 +1,153 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
-import "./currencyConverter.css";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faRightLeft } from "@fortawesome/free-solid-svg-icons";
+import { useEffect, useRef, useState } from "react";
+import { FiRepeat } from "react-icons/fi";
 import CurrencyList from "./currencyList";
+import { fetchJson, readRates } from "../../lib/api";
+import { convertAmount } from "../../lib/tools";
 
-function CurrencyConverter() {
-  const [convFrom, setConvFrom] = useState("AUD");
-  const [convTo, setConvTo] = useState("NPR");
-  const [amount, setAmount] = useState(1);
-  const [toAmount, setToAmount] = useState(1);
-  const [fromAmount, setFromAmount] = useState(1);
-  const [isFrom, setisFrom] = useState(true);
-  const [isFromBtn, setisFromBtn] = useState(true);
-  const currencyList = [...Object.keys(CurrencyList)];
-
-  useEffect(() => {
-    if (isFrom || isFromBtn) {
-      setFromAmount(amount);
-      convert(convFrom, convTo, amount, isFrom);
-    } else {
-      setToAmount(amount);
-      convert(convTo, convFrom, amount, isFrom);
+const currencies = Object.entries(CurrencyList);
+export default function CurrencyConverter() {
+  const [from, setFrom] = useState("AUD");
+  const [to, setTo] = useState("NPR");
+  const [amount, setAmount] = useState("1");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const request = useRef(null);
+  useEffect(() => () => request.current?.abort(), []);
+  function invalidate() {
+    request.current?.abort();
+    setLoading(false);
+    setResult(null);
+    setError("");
+  }
+  async function submit(event) {
+    event.preventDefault();
+    invalidate();
+    const controller = new AbortController();
+    request.current = controller;
+    try {
+      convertAmount(amount, 1);
+      if (from === to) {
+        setResult({ value: Number(amount), rate: 1, updated: null });
+        return;
+      }
+      setLoading(true);
+      const data = readRates(
+        await fetchJson(`https://open.er-api.com/v6/latest/${from}`, {
+          signal: controller.signal,
+        }),
+        from,
+      );
+      const rate = data.rates[to];
+      const value = convertAmount(amount, rate);
+      if (!controller.signal.aborted)
+        setResult({ value, rate, updated: data.updated });
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setError(
+          error.name === "TimeoutError"
+            ? "The request timed out. Please try again."
+            : error.message === "Failed to fetch"
+              ? "Could not load exchange rates. Check your connection and try again."
+              : error.message,
+        );
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
     }
-    function convert(from, to, amount, isFrom) {
-      const options = {
-        method: "GET",
-        url: "https://currency-converter-by-api-ninjas.p.rapidapi.com/v1/convertcurrency",
-        params: { have: from, want: to, amount: amount },
-        headers: {
-          "X-RapidAPI-Key":
-            "4fb4f254dcmshee3ba62f4789d9ap17554fjsne2866961424c",
-          "X-RapidAPI-Host": "currency-converter-by-api-ninjas.p.rapidapi.com",
-        },
-      };
-      axios
-        .request(options)
-        .then(function (response) {
-          isFrom
-            ? setToAmount(response.data.new_amount)
-            : setFromAmount(response.data.new_amount);
-        })
-        .catch(function (error) {
-          console.error(error);
-          setToAmount(0);
-          setFromAmount(0);
-        });
-    }
-  }, [amount, convFrom, convTo]);
-
-  const changedFrom = (amount) => {
-    setAmount(amount);
-    setisFrom(true);
-  };
-
-  const changedTo = (amount) => {
-    setAmount(amount);
-    setisFrom(false);
-  };
-
+  }
+  function currencyField(label, value, setter) {
+    return (
+      <label className="field">
+        {label}
+        <select
+          value={value}
+          onChange={(event) => {
+            invalidate();
+            setter(event.target.value);
+          }}
+        >
+          {currencies.map(([code, currency]) => (
+            <option key={code} value={code}>
+              {code} — {currency.currency_name}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   return (
-    <div className="currencyConverter">
-      <div className="exBlock">
-        <div className="exInput">
+    <div className="form-layout">
+      <form className="panel stack" onSubmit={submit}>
+        <label className="field">
+          Amount
           <input
             type="number"
-            placeholder="0"
-            required
-            step="any"
             min="0"
-            value={fromAmount}
-            onChange={(e) => changedFrom(e.target.value)}
-          />
-          <select
-            value={convFrom}
-            onChange={(e) => {
-              setisFromBtn(true);
-              setConvFrom(e.target.value);
-            }}
-          >
-            {currencyList.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-        <span className="exIcon">
-          <FontAwesomeIcon icon={faRightLeft} />
-        </span>
-        <div className="exInput">
-          <input
-            type="number"
-            placeholder="0"
-            required
             step="any"
-            min="0"
-            value={toAmount}
-            onChange={(e) => changedTo(e.target.value)}
-          />
-          <select
-            value={convTo}
-            onChange={(e) => {
-              setisFromBtn(false);
-              setConvTo(e.target.value);
+            required
+            value={amount}
+            onChange={(event) => {
+              invalidate();
+              setAmount(event.target.value);
             }}
+          />
+        </label>
+        {currencyField("From currency", from, setFrom)}
+        <button
+          type="button"
+          onClick={() => {
+            invalidate();
+            setFrom(to);
+            setTo(from);
+          }}
+        >
+          <FiRepeat aria-hidden="true" /> Swap currencies
+        </button>
+        {currencyField("To currency", to, setTo)}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="primary" type="submit" disabled={loading}>
+          {loading ? "Fetching rates…" : "Convert currency"}
+        </button>
+      </form>
+      <section
+        className="panel result-panel"
+        aria-live="polite"
+        aria-busy={loading}
+      >
+        <p className="eyebrow">CONVERTED AMOUNT · {to}</p>
+        <output className="result-value">
+          {result
+            ? new Intl.NumberFormat(undefined, {
+                maximumFractionDigits: 4,
+              }).format(result.value)
+            : "—"}
+        </output>
+        <p>
+          {result
+            ? `1 ${from} = ${result.rate} ${to}`
+            : ""}
+        </p>
+        {result?.updated && (
+          <p className="fine-print" style={{ marginTop: 16 }}>
+            Rate updated: {result.updated}
+          </p>
+        )}
+        <p className="fine-print" style={{ marginTop: 24 }}>
+          Indicative daily rates from{" "}
+          <a
+            href="https://www.exchangerate-api.com"
+            target="_blank"
+            rel="noreferrer"
           >
-            {currencyList.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+            ExchangeRate-API
+          </a>
+          . Your bank’s rates and fees may differ.
+        </p>
+      </section>
     </div>
   );
 }
-
-export default CurrencyConverter;

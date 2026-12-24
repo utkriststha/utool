@@ -1,75 +1,59 @@
-import React, { useRef, useState } from "react";
-import * as FaIcons from "react-icons/fa";
+import { useState } from "react";
+import { FiArrowRight, FiMenu, FiX } from "react-icons/fi";
 import "./navbar.css";
 
-function Navbar({ setTool, menu }) {
-  const [menuBar, setMenuBar] = useState(false);
-  const tools = useRef();
-  const toggleMenu = () => {
-    setMenuBar(!menuBar);
-    tools.current.classList.toggle("openBar");
-  };
-
+export default function Navbar({ tools, activeId, onSelect }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="navBar">
-      <div className="header">
-        <i className="navIcon" onClick={() => toggleMenu()}>
-          {menuBar ? <FaIcons.FaTimes /> : <FaIcons.FaBars />}
-        </i>
-        <h1>
-          <span>U</span>
-          .Tool
-        </h1>
-      </div>
-      <div ref={tools} className="tools">
-        <button
-          className={menu === 1 ? "active" : ""}
+    <aside className="sidebar">
+      <div className="brand-row">
+        <a
+          className="brand"
+          href="#main-content"
           onClick={() => {
-            setTool(1);
-            toggleMenu();
+            onSelect("calculator");
+            setOpen(false);
           }}
         >
-          Calculator
-        </button>
+          <span className="brand-mark">
+            u<span>·</span>
+          </span>
+          U.Tool<span className="brand-dot">.</span>
+        </a>
         <button
-          className={menu === 2 ? "active" : ""}
-          onClick={() => {
-            setTool(2);
-            toggleMenu();
-          }}
+          className="menu-toggle"
+          aria-label={open ? "Close tool menu" : "Open tool menu"}
+          aria-expanded={open}
+          aria-controls="tool-navigation"
+          onClick={() => setOpen(!open)}
         >
-          BMI Calculator
-        </button>
-        <button
-          className={menu === 3 ? "active" : ""}
-          onClick={() => {
-            setTool(3);
-            toggleMenu();
-          }}
-        >
-          Counter
-        </button>
-        <button
-          className={menu === 4 ? "active" : ""}
-          onClick={() => {
-            setTool(4);
-            toggleMenu();
-          }}
-        >
-          Joke Generator
-        </button>
-        <button
-          className={menu === 5 ? "active" : ""}
-          onClick={() => {
-            setTool(5);
-            toggleMenu();
-          }}
-        >
-          Currency Converter
+          {open ? <FiX /> : <FiMenu />}
         </button>
       </div>
-    </div>
+      <nav
+        id="tool-navigation"
+        className={open ? "tool-navigation open" : "tool-navigation"}
+        aria-label="Tools"
+      >
+        <p className="eyebrow">YOUR TOOLBOX</p>
+        {tools.map(({ id, name, icon: Icon }) => (
+          <button
+            key={id}
+            className={id === activeId ? "active" : ""}
+            aria-current={id === activeId ? "page" : undefined}
+            onClick={() => {
+              onSelect(id);
+              setOpen(false);
+            }}
+          >
+            <Icon aria-hidden="true" />
+            <span>{name}</span>
+            {id === activeId && (
+              <FiArrowRight className="nav-arrow" aria-hidden="true" />
+            )}
+          </button>
+        ))}
+      </nav>
+    </aside>
   );
 }
-
-export default Navbar;
