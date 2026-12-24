@@ -1,70 +1,43 @@
-# Getting Started with Create React App
+# U.Tool
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React application using the latest Vite React JavaScript template configuration,
+with the existing application source preserved in `src/`.
 
-## Available Scripts
+## Getting started
 
-In the project directory, you can run:
+Use Node.js 26 LTS (verified with 26.15.1). The minimum supported versions are
+Node 22.18 within Node 22, or Node 24 and newer. With nvm, run `nvm use default`
+to activate your installed default version.
 
-### `npm start`
+```sh
+npm ci
+npm run dev
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Open the URL printed by Vite (normally http://localhost:5173).
+React Fast Refresh updates components during development.
+`npm start` is also available as an alias for `npm run dev`.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Scripts
 
-### `npm test`
+- `npm run dev`: start the Vite development server.
+- `npm run build`: create the production bundle in `dist/`.
+- `npm run lint`: run ESLint with recommended JavaScript, React Hooks, and Fast Refresh rules.
+- `npm run preview`: serve the production bundle locally after building.
+- `npm run deploy`: build and publish `dist/` to GitHub Pages using `gh-pages`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Production and preview use `/utool/` for GitHub Pages. Change `base` in
+`vite.config.js` if the deployment location changes. Development uses `/`.
 
-### `npm run build`
+## Project configuration
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The project uses ES modules, React 19, Vite 8, the official React plugin, and
+ESLint 10. The libraries imported by the existing application are also installed.
+The HTML entry point references `src/index.jsx`; existing source files have
+been retained instead of replacing them with the template's demo application.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Static assets belong in `public/`. Client environment variables must use the
+`VITE_` prefix and are accessed through `import.meta.env`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+There are no automated tests or configured test runner. Linting reports issues
+in the existing application source; it does not change files automatically.
