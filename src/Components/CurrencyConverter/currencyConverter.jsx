@@ -126,11 +126,7 @@ export default function CurrencyConverter() {
               }).format(result.value)
             : "—"}
         </output>
-        <p>
-          {result
-            ? `1 ${from} = ${result.rate} ${to}`
-            : ""}
-        </p>
+        <p>{result ? `1 ${from} = ${result.rate} ${to}` : ""}</p>
         {result?.updated && (
           <p className="fine-print" style={{ marginTop: 16 }}>
             Rate updated: {result.updated}

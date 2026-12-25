@@ -80,8 +80,10 @@ export default function Calculator() {
           ))}
         </div>
       </section>
-      <p className="calculator-help"><kbd>Enter</kbd> = &nbsp; <kbd>Backspace</kbd> delete &nbsp; <kbd>Esc</kbd> clear</p>
-
+      <p className="calculator-help">
+        <kbd>Enter</kbd> = &nbsp; <kbd>Backspace</kbd> delete &nbsp;{" "}
+        <kbd>Esc</kbd> clear
+      </p>
     </div>
   );
 }

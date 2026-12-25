@@ -55,14 +55,8 @@ function JokeCard({ kind, title }) {
 export default function Joke() {
   return (
     <div className="form-layout">
-      <JokeCard
-        kind="dad"
-        title="Dad jokes"
-      />
-      <JokeCard
-        kind="geek"
-        title="Geek jokes"
-      />
+      <JokeCard kind="dad" title="Dad jokes" />
+      <JokeCard kind="geek" title="Geek jokes" />
     </div>
   );
 }

@@ -98,19 +98,13 @@ export default function BMI() {
             Reset
           </button>
         </div>
-        <p className="fine-print">
-          Changing units clears your measurements.
-        </p>
+        <p className="fine-print">Changing units clears your measurements.</p>
       </form>
       <section className="panel result-panel" aria-live="polite">
         <p className="eyebrow">YOUR BMI RESULT</p>
         <output className="result-value">{result?.value ?? "—"}</output>
         <h2>{result?.category ?? "Enter measurements"}</h2>
-        <p>
-          {result
-            ? "Adult reference range: 18.5–24.9."
-            : ""}
-        </p>
+        <p>{result ? "Adult reference range: 18.5–24.9." : ""}</p>
         <p className="fine-print" style={{ marginTop: 24 }}>
           For adults. BMI is a screening measure, not a diagnosis.
         </p>
