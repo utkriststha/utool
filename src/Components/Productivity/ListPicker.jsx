@@ -1,9 +1,13 @@
+import useStored from "../../hooks/useStored";
 import { useEffect, useRef, useState } from "react";
 import { randomInteger } from "../../lib/productivity";
 import "./productivity.css";
 
 export default function ListPicker() {
-  const [text, setText] = useState("Utkrist\nAlex\nJamie\nTaylor\nMorgan");
+  const [text, setText] = useStored(
+    "utool.picker.text",
+    "Utkrist\nAlex\nJamie\nTaylor\nMorgan",
+  );
   const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState("");
   const [spinning, setSpinning] = useState(false);

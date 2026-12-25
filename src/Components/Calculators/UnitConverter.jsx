@@ -1,11 +1,23 @@
-import { useState } from "react";
+import useStored from "../../hooks/useStored";
 import { units, convertUnit, format } from "../../lib/converters";
 
 export default function UnitConverter() {
-  const [category, setCategory] = useState("length");
-  const [from, setFrom] = useState("metre");
-  const [to, setTo] = useState("foot");
-  const [value, setValue] = useState("1");
+  const [category, setCategory] = useStored(
+    "utool.units.category",
+    "length",
+    (value) => Object.hasOwn(units, value),
+  );
+  const [from, setFrom] = useStored(
+    "utool.units.from",
+    Object.keys(units[category])[0],
+    (value) => Object.hasOwn(units[category], value),
+  );
+  const [to, setTo] = useStored(
+    "utool.units.to",
+    category === "length" ? "foot" : Object.keys(units[category])[1],
+    (value) => Object.hasOwn(units[category], value),
+  );
+  const [value, setValue] = useStored("utool.units.value", "1");
   let result, error;
   try {
     result = format(convertUnit(category, value, from, to));

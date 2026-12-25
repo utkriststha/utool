@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import useStored from "../../../hooks/useStored";
 import { calculatorReducer, initialState } from "../../../lib/calculator";
 import "./calculator.css";
 
@@ -20,7 +20,20 @@ const keys = [
 const symbols = { "*": "×", "/": "÷", "-": "−", "+": "+" };
 
 export default function Calculator() {
-  const [state, dispatch] = useReducer(calculatorReducer, initialState);
+  const [state, setState] = useStored(
+    "utool.calculator",
+    initialState,
+    (value) =>
+      value !== null &&
+      typeof value === "object" &&
+      typeof value.current === "string" &&
+      (value.previous === null || typeof value.previous === "string") &&
+      [null, "+", "-", "*", "/"].includes(value.operator) &&
+      typeof value.overwrite === "boolean",
+  );
+  function dispatch(action) {
+    setState((previous) => calculatorReducer(previous, action));
+  }
   function handleKey(event) {
     if (
       event.metaKey ||

@@ -1,3 +1,4 @@
+import useStored from "../../../hooks/useStored";
 import { useState } from "react";
 
 export default function ToolForm({
@@ -7,8 +8,21 @@ export default function ToolForm({
   calculate,
   compact = false,
 }) {
-  const [values, setValues] = useState(() =>
+  const [values, setValues] = useStored(
+    `utool.form.${title}`,
     Object.fromEntries(fields.map((f) => [f.name, f.value])),
+    (value) =>
+      value !== null &&
+      typeof value === "object" &&
+      fields.every(
+        (f) =>
+          typeof value[f.name] === typeof f.value &&
+          (!f.options ||
+            f.options.some(
+              (option) =>
+                (Array.isArray(option) ? option[0] : option) === value[f.name],
+            )),
+      ),
   );
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");

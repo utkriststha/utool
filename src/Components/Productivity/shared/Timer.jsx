@@ -1,10 +1,14 @@
+import useStored from "../../../hooks/useStored";
 import { useState } from "react";
 import { formatDuration } from "../../../lib/productivity";
 import useElapsed from "../hooks/useElapsed";
 
 export default function Timer({ pomodoro = false, countdown = false }) {
-  const [minutes, setMinutes] = useState(pomodoro ? "25" : "5");
-  const [duration, setDuration] = useState((pomodoro ? 25 : 5) * 60000);
+  const [minutes, setMinutes] = useStored(
+    `utool.${pomodoro ? "pomodoro" : "countdown"}.minutes`,
+    pomodoro ? "25" : "5",
+  );
+  const [duration, setDuration] = useState(() => Number(minutes) * 60000);
   const timer = useElapsed(duration);
   const finished = duration > 0 && timer.elapsed >= duration;
   const valid =

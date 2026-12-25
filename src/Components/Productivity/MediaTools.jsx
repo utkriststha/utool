@@ -1,7 +1,10 @@
+import useStored from "../../hooks/useStored";
 import { useEffect, useRef, useState } from "react";
 
 export default function MediaTools({ active = true }) {
-  const [mode, setMode] = useState("screen");
+  const [mode, setMode] = useStored("utool.media.mode", "screen", (value) =>
+    ["screen", "webcam", "mic"].includes(value),
+  );
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [capturing, setCapturing] = useState(false);

@@ -1,10 +1,14 @@
-import { useState } from "react";
+import useStored from "../../hooks/useStored";
 import { breathingPhase } from "../../lib/productivity";
 import useElapsed from "./hooks/useElapsed";
 import "./productivity.css";
 
 export default function BreathingTimer() {
-  const [pattern, setPattern] = useState("box");
+  const [pattern, setPattern] = useStored(
+    "utool.breathing.pattern",
+    "box",
+    (value) => ["box", "478"].includes(value),
+  );
   const timer = useElapsed();
   const phase = breathingPhase(timer.elapsed / 1000, pattern);
   return (

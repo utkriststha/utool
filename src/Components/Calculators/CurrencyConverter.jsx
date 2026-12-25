@@ -1,3 +1,4 @@
+import useStored from "../../hooks/useStored";
 import { useEffect, useRef, useState } from "react";
 import { FiRepeat } from "react-icons/fi";
 import CurrencyList from "./data/currencyList";
@@ -6,9 +7,13 @@ import { convertAmount } from "../../lib/tools";
 
 const currencies = Object.entries(CurrencyList);
 export default function CurrencyConverter() {
-  const [from, setFrom] = useState("AUD");
-  const [to, setTo] = useState("NPR");
-  const [amount, setAmount] = useState("1");
+  const [from, setFrom] = useStored("utool.currency.from", "AUD", (value) =>
+    Object.hasOwn(CurrencyList, value),
+  );
+  const [to, setTo] = useStored("utool.currency.to", "NPR", (value) =>
+    Object.hasOwn(CurrencyList, value),
+  );
+  const [amount, setAmount] = useStored("utool.currency.amount", "1");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

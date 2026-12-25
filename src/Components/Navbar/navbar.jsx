@@ -1,10 +1,22 @@
-import { useState } from "react";
-import { FiArrowRight, FiChevronDown, FiChevronRight, FiMenu, FiX } from "react-icons/fi";
+import useStored from "../../hooks/useStored";
+import {
+  FiArrowRight,
+  FiChevronDown,
+  FiChevronRight,
+  FiMenu,
+  FiX,
+} from "react-icons/fi";
 import "./navbar.css";
 
 export default function Navbar({ sections, activeId, onSelect }) {
-  const [open, setOpen] = useState(true);
-  const [expandedSections, setExpandedSections] = useState([]);
+  const [open, setOpen] = useStored("utool.navigation.open", true);
+  const [expandedSections, setExpandedSections] = useStored(
+    "utool.navigation.expandedSections",
+    [],
+    (value) =>
+      Array.isArray(value) &&
+      value.every((id) => sections.some((section) => section.id === id)),
+  );
 
   function toggleSection(id) {
     setExpandedSections((previous) =>
@@ -23,7 +35,9 @@ export default function Navbar({ sections, activeId, onSelect }) {
             href="#main-content"
             onClick={() => onSelect(sections[0].tools[0].id)}
           >
-            <span className="brand-mark">u<span>·</span></span>
+            <span className="brand-mark">
+              u<span>·</span>
+            </span>
             U.Tool<span className="brand-dot">.</span>
           </a>
         )}
@@ -38,12 +52,21 @@ export default function Navbar({ sections, activeId, onSelect }) {
           {open ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
         </button>
       </div>
-      <nav id="tool-navigation" className="tool-navigation" aria-label="Tools" hidden={!open}>
+      <nav
+        id="tool-navigation"
+        className="tool-navigation"
+        aria-label="Tools"
+        hidden={!open}
+      >
         <p className="eyebrow">YOUR TOOLBOX</p>
         {sections.map((section) => {
           const expanded = expandedSections.includes(section.id);
           return (
-            <section className="nav-section" key={section.id} aria-labelledby={`nav-${section.id}`}>
+            <section
+              className="nav-section"
+              key={section.id}
+              aria-labelledby={`nav-${section.id}`}
+            >
               <h2 className="nav-section-title">
                 <button
                   id={`nav-${section.id}`}
@@ -54,7 +77,11 @@ export default function Navbar({ sections, activeId, onSelect }) {
                 >
                   <span>{section.name}</span>
                   <span className="section-count">{section.tools.length}</span>
-                  {expanded ? <FiChevronDown aria-hidden="true" /> : <FiChevronRight aria-hidden="true" />}
+                  {expanded ? (
+                    <FiChevronDown aria-hidden="true" />
+                  ) : (
+                    <FiChevronRight aria-hidden="true" />
+                  )}
                 </button>
               </h2>
               <div id={`tools-${section.id}`} hidden={!expanded}>
@@ -67,7 +94,9 @@ export default function Navbar({ sections, activeId, onSelect }) {
                   >
                     <Icon aria-hidden="true" />
                     <span>{name}</span>
-                    {id === activeId && <FiArrowRight className="nav-arrow" aria-hidden="true" />}
+                    {id === activeId && (
+                      <FiArrowRight className="nav-arrow" aria-hidden="true" />
+                    )}
                   </button>
                 ))}
               </div>

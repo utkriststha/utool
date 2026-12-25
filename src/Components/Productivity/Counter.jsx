@@ -1,11 +1,16 @@
+import useStored from "../../hooks/useStored";
 import { useState } from "react";
 import { changeCount } from "../../lib/tools";
 import "./counter.css";
 
 export default function Counter() {
-  const [count, setCount] = useState(0);
-  const [addAmount, setAddAmount] = useState("5");
-  const [subAmount, setSubAmount] = useState("5");
+  const [count, setCount] = useStored(
+    "utool.counter.count",
+    0,
+    Number.isSafeInteger,
+  );
+  const [addAmount, setAddAmount] = useStored("utool.counter.addAmount", "5");
+  const [subAmount, setSubAmount] = useStored("utool.counter.subAmount", "5");
   const [error, setError] = useState("");
   function change(amount, direction) {
     try {

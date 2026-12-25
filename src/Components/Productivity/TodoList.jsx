@@ -1,4 +1,3 @@
-import { useState } from "react";
 import useStored from "./hooks/useStored";
 import "./productivity.css";
 
@@ -16,7 +15,7 @@ export default function TodoList() {
           typeof x.done === "boolean",
       ),
   );
-  const [text, setText] = useState("");
+  const [text, setText] = useStored("utool.todos.text", "");
   return (
     <section className="panel stack">
       <form

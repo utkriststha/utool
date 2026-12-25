@@ -1,10 +1,13 @@
+import useStored from "../../../hooks/useStored";
 import { useState } from "react";
 import { calculateBmi } from "../../../lib/tools";
 
 const empty = { weight: "", height: "", inches: "0" };
 export default function BMI() {
-  const [unit, setUnit] = useState("metric");
-  const [values, setValues] = useState(empty);
+  const [unit, setUnit] = useStored("utool.bmi.unit", "metric", (value) =>
+    ["metric", "imperial"].includes(value),
+  );
+  const [values, setValues] = useStored("utool.bmi.values", empty);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   function reset() {

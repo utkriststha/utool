@@ -1,3 +1,4 @@
+import useStored from "./hooks/useStored";
 import { useState } from "react";
 import Navbar from "./Components/Navbar/navbar";
 import { sections } from "./lib/toolRegistry";
@@ -7,8 +8,12 @@ const tools = sections.flatMap((section) =>
   section.tools.map((tool) => ({ ...tool, section })),
 );
 export default function App() {
-  const [activeId, setActiveId] = useState(tools[0].id);
-  const [visited, setVisited] = useState([tools[0].id]);
+  const [activeId, setActiveId] = useStored(
+    "utool.App.activeId",
+    tools[0].id,
+    (value) => tools.some((tool) => tool.id === value),
+  );
+  const [visited, setVisited] = useState([activeId]);
   const active = tools.find((tool) => tool.id === activeId) ?? tools[0];
   function select(id) {
     setActiveId(id);

@@ -1,3 +1,4 @@
+import useStored from "../../hooks/useStored";
 import { useEffect, useRef, useState } from "react";
 import { randomInteger } from "../../lib/productivity";
 import "./productivity.css";
@@ -11,8 +12,8 @@ const diePips = {
   6: [1, 3, 4, 6, 7, 9],
 };
 export default function RandomGenerator() {
-  const [min, setMin] = useState("1");
-  const [max, setMax] = useState("100");
+  const [min, setMin] = useStored("utool.random.min", "1");
+  const [max, setMax] = useStored("utool.random.max", "100");
   const [result, setResult] = useState("—");
   const [error, setError] = useState("");
   const [die, setDie] = useState(1);

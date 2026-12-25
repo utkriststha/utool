@@ -1,3 +1,4 @@
+import useStored from "../../hooks/useStored";
 import { useEffect, useState } from "react";
 import { zonedInstant, displayTime } from "../../lib/converters";
 import { today } from "./shared/today";
@@ -32,12 +33,36 @@ function ZoneSelect({ label, value, onChange }) {
 }
 export default function TimeZoneConverter() {
   const [now, setNow] = useState(() => new Date());
-  const [local, setLocal] = useState(`${today()}T12:00`);
-  const [from, setFrom] = useState("Australia/Sydney");
-  const [to, setTo] = useState("Europe/London");
-  const [occurrence, setOccurrence] = useState("earlier");
-  const [worldZones, setWorldZones] = useState(defaultZones);
-  const [newZone, setNewZone] = useState("Asia/Tokyo");
+  const [local, setLocal] = useStored(
+    "utool.timezone.local",
+    `${today()}T12:00`,
+  );
+  const [from, setFrom] = useStored(
+    "utool.timezone.from",
+    "Australia/Sydney",
+    (value) => zones.includes(value),
+  );
+  const [to, setTo] = useStored("utool.timezone.to", "Europe/London", (value) =>
+    zones.includes(value),
+  );
+  const [occurrence, setOccurrence] = useStored(
+    "utool.timezone.occurrence",
+    "earlier",
+    (value) => ["earlier", "later"].includes(value),
+  );
+  const [worldZones, setWorldZones] = useStored(
+    "utool.timezone.worldZones",
+    defaultZones,
+    (value) =>
+      Array.isArray(value) &&
+      value.every((zone) => zones.includes(zone)) &&
+      new Set(value).size === value.length,
+  );
+  const [newZone, setNewZone] = useStored(
+    "utool.timezone.newZone",
+    "Asia/Tokyo",
+    (value) => zones.includes(value),
+  );
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
