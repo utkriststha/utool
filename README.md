@@ -23,8 +23,16 @@ npm run preview  # Serve the production bundle locally
 ```
 
 `npm start` is an alias for the development server. Production and preview use
-`/utool/` for GitHub Pages; adjust `base` in `vite.config.js` for other hosts.
+`/` for the custom domain `utool.utkriststha.me`; `public/CNAME` preserves that
+domain when publishing. Adjust `base` in `vite.config.js` for other hosts.
 `npm run deploy` builds and publishes `dist/` using `gh-pages`.
+
+For automatic deployment, set **Settings → Pages → Build and deployment → Source**
+to **GitHub Actions**, keeping the custom domain `utool.utkriststha.me`.
+The workflow in `.github/workflows/deploy.yml` builds and deploys `dist/` on pushes
+to `main`, or through **Actions → Deploy to GitHub Pages → Run workflow**.
+The automatic workflow replaces branch-based publishing; `npm run deploy` is only
+for repositories configured to publish from the `gh-pages` branch.
 
 ## Project structure
 
