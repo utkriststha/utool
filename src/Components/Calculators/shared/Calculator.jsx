@@ -1,5 +1,5 @@
 import { useReducer } from "react";
-import { calculatorReducer, initialState } from "../../lib/calculator";
+import { calculatorReducer, initialState } from "../../../lib/calculator";
 import "./calculator.css";
 
 const keys = [

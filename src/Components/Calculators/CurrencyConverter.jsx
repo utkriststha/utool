@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FiRepeat } from "react-icons/fi";
-import CurrencyList from "./currencyList";
+import CurrencyList from "./data/currencyList";
 import { fetchJson, readRates } from "../../lib/api";
 import { convertAmount } from "../../lib/tools";
 

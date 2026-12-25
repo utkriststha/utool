@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { calculateBmi } from "../../lib/tools";
+import { calculateBmi } from "../../../lib/tools";
 
 const empty = { weight: "", height: "", inches: "0" };
 export default function BMI() {
